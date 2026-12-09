@@ -1,0 +1,376 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global personal brand profile, SEO defaults, Google Analytics ID, and custom domain / SSL configuration.",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Personal brand display name."
+        },
+        "brandRole": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Concise professional headline / role."
+        },
+        "heroHeadline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 350,
+          "description": "Primary hero statement."
+        },
+        "heroSubheadline": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 450,
+          "description": "Hero value proposition paragraph."
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Hero portrait or studio image URL."
+        },
+        "aboutTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "About section heading."
+        },
+        "aboutBio": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500,
+          "description": "Personal story and multi-industry philosophy."
+        },
+        "contactPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 60,
+          "description": "Public business hotline."
+        },
+        "contactEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Public contact email."
+        },
+        "contactAddress": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240,
+          "description": "Office or showroom address."
+        },
+        "zaloUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional Zalo link."
+        },
+        "facebookUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional Facebook profile or fanpage URL."
+        },
+        "customDomain": {
+          "type": "string",
+          "maxLength": 253,
+          "description": "Connected custom domain name."
+        },
+        "autoSslEnabled": {
+          "type": "boolean",
+          "description": "Whether automatic SSL provisioning and HTTPS redirect is enabled."
+        },
+        "domainVerified": {
+          "type": "boolean",
+          "description": "Whether DNS verification passed."
+        },
+        "gaMeasurementId": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Google Analytics 4 Measurement ID (e.g. G-XXXXXXXXXX)."
+        },
+        "seoTitle": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Default SEO page title."
+        },
+        "seoDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320,
+          "description": "Default SEO meta description."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last settings update."
+        }
+      },
+      "required": [
+        "brandName",
+        "brandRole",
+        "heroHeadline",
+        "heroSubheadline",
+        "heroImageUrl",
+        "aboutTitle",
+        "aboutBio",
+        "contactPhone",
+        "contactEmail",
+        "contactAddress",
+        "autoSslEnabled",
+        "domainVerified",
+        "seoTitle",
+        "seoDescription",
+        "updatedAt"
+      ]
+    },
+    "IndustryMetric": {
+      "title": "IndustryMetric",
+      "description": "Quantified proof metric for an industry.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      },
+      "required": ["label", "value"]
+    },
+    "IndustryItem": {
+      "title": "IndustryItem",
+      "description": "Dedicated business sector profile with optional external website link and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-safe slug for the industry detail page."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sequence number."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Full industry display title."
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Concise single-line tab label."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Industry category metadata text."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 180,
+          "description": "One-sentence value proposition."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 360,
+          "description": "Card summary on the main landing page."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 4000,
+          "description": "Detailed narrative for the industry detail page."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Primary visual asset URL."
+        },
+        "externalUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional external website URL configured by admin."
+        },
+        "openExternalDirectly": {
+          "type": "boolean",
+          "description": "If true and externalUrl is set, offer direct external link redirect."
+        },
+        "ctaLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Primary CTA button label on the detail page."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Key service offerings or product advantages (max 8 items)."
+        },
+        "metrics": {
+          "type": "array",
+          "description": "Quantified proof metrics (max 4 items)."
+        },
+        "seoTitle": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Industry-specific SEO title."
+        },
+        "seoDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320,
+          "description": "Industry-specific SEO meta description."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Visibility toggle in public navigation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "order",
+        "title",
+        "shortName",
+        "category",
+        "tagline",
+        "summary",
+        "description",
+        "imageUrl",
+        "openExternalDirectly",
+        "ctaLabel",
+        "highlights",
+        "metrics",
+        "seoTitle",
+        "seoDescription",
+        "isPublished",
+        "updatedAt"
+      ]
+    },
+    "LeadSubmission": {
+      "title": "LeadSubmission",
+      "description": "Potential customer inquiry captured from landing page or industry detail pages.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 25
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "industrySlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "industryTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "sourcePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "qualified", "archived"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "phone",
+        "industrySlug",
+        "industryTitle",
+        "sourcePath",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Allowlisted administrator account record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global personal brand, domain/SSL, GA4, and SEO settings (singleton document 'main')."
+    },
+    "/industries/{industryId}": {
+      "schema": { "$ref": "#/entities/IndustryItem" },
+      "description": "Multi-industry portfolio items and detail page content."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/LeadSubmission" },
+      "description": "Captured prospective customer inquiries (PII strictly restricted to admin reads)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role allowlist keyed by Firebase Auth UID."
+    }
+  }
+}

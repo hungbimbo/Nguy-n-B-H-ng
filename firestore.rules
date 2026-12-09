@@ -1,0 +1,195 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all unmatched paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'haohsingvietnam@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'brandName', 'brandRole', 'heroHeadline', 'heroSubheadline', 'heroImageUrl',
+        'aboutTitle', 'aboutBio', 'contactPhone', 'contactEmail', 'contactAddress',
+        'autoSslEnabled', 'domainVerified', 'seoTitle', 'seoDescription', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'brandName', 'brandRole', 'heroHeadline', 'heroSubheadline', 'heroImageUrl',
+        'aboutTitle', 'aboutBio', 'contactPhone', 'contactEmail', 'contactAddress',
+        'zaloUrl', 'facebookUrl', 'customDomain', 'autoSslEnabled', 'domainVerified',
+        'gaMeasurementId', 'seoTitle', 'seoDescription', 'updatedAt'
+      ])
+      && data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 80
+      && data.brandRole is string && data.brandRole.size() >= 2 && data.brandRole.size() <= 140
+      && data.heroHeadline is string && data.heroHeadline.size() >= 5 && data.heroHeadline.size() <= 350
+      && data.heroSubheadline is string && data.heroSubheadline.size() >= 10 && data.heroSubheadline.size() <= 450
+      && data.heroImageUrl is string && data.heroImageUrl.size() >= 1 && data.heroImageUrl.size() <= 2000
+      && data.aboutTitle is string && data.aboutTitle.size() >= 2 && data.aboutTitle.size() <= 140
+      && data.aboutBio is string && data.aboutBio.size() >= 10 && data.aboutBio.size() <= 1500
+      && data.contactPhone is string && data.contactPhone.size() >= 6 && data.contactPhone.size() <= 60
+      && data.contactEmail is string && data.contactEmail.size() >= 5 && data.contactEmail.size() <= 120
+      && data.contactAddress is string && data.contactAddress.size() >= 2 && data.contactAddress.size() <= 240
+      && (!('zaloUrl' in data) || (data.zaloUrl is string && data.zaloUrl.size() <= 500))
+      && (!('facebookUrl' in data) || (data.facebookUrl is string && data.facebookUrl.size() <= 500))
+      && (!('customDomain' in data) || (data.customDomain is string && data.customDomain.size() <= 253))
+      && data.autoSslEnabled is bool
+      && data.domainVerified is bool
+      && (!('gaMeasurementId' in data) || (data.gaMeasurementId is string && data.gaMeasurementId.size() <= 32))
+      && data.seoTitle is string && data.seoTitle.size() >= 5 && data.seoTitle.size() <= 120
+      && data.seoDescription is string && data.seoDescription.size() >= 10 && data.seoDescription.size() <= 320
+      && data.updatedAt == request.time;
+    }
+
+    function isValidIndustry(data) {
+      return data.keys().hasAll([
+        'slug', 'order', 'title', 'shortName', 'category', 'tagline', 'summary',
+        'description', 'imageUrl', 'openExternalDirectly', 'ctaLabel',
+        'highlights', 'metrics', 'seoTitle', 'seoDescription', 'isPublished', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'slug', 'order', 'title', 'shortName', 'category', 'tagline', 'summary',
+        'description', 'imageUrl', 'externalUrl', 'openExternalDirectly', 'ctaLabel',
+        'highlights', 'metrics', 'seoTitle', 'seoDescription', 'isPublished', 'updatedAt'
+      ])
+      && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 64 && data.slug.matches('^[a-z0-9\\-]+$')
+      && data.order is number && data.order >= 1 && data.order <= 100
+      && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+      && data.shortName is string && data.shortName.size() >= 2 && data.shortName.size() <= 40
+      && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+      && data.tagline is string && data.tagline.size() >= 4 && data.tagline.size() <= 180
+      && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 360
+      && data.description is string && data.description.size() >= 20 && data.description.size() <= 4000
+      && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 2000
+      && (!('externalUrl' in data) || (data.externalUrl is string && data.externalUrl.size() <= 500))
+      && data.openExternalDirectly is bool
+      && data.ctaLabel is string && data.ctaLabel.size() >= 2 && data.ctaLabel.size() <= 60
+      && data.highlights is list && data.highlights.size() <= 8
+      && (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 240))
+      && data.metrics is list && data.metrics.size() <= 4
+      && (data.metrics.size() == 0 || (
+        data.metrics[0] is map
+        && data.metrics[0].keys().hasAll(['label', 'value'])
+        && data.metrics[0].keys().hasOnly(['label', 'value'])
+        && data.metrics[0].label is string && data.metrics[0].label.size() <= 80
+        && data.metrics[0].value is string && data.metrics[0].value.size() <= 40
+      ))
+      && data.seoTitle is string && data.seoTitle.size() >= 5 && data.seoTitle.size() <= 120
+      && data.seoDescription is string && data.seoDescription.size() >= 10 && data.seoDescription.size() <= 320
+      && data.isPublished is bool
+      && data.updatedAt == request.time;
+    }
+
+    function isValidLeadCreate(data) {
+      return data.keys().hasAll([
+        'fullName', 'phone', 'industrySlug', 'industryTitle', 'sourcePath', 'status', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'fullName', 'phone', 'email', 'industrySlug', 'industryTitle', 'message', 'sourcePath', 'status', 'createdAt'
+      ])
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+      && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 25
+      && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+      && data.industrySlug is string && data.industrySlug.size() >= 1 && data.industrySlug.size() <= 80
+      && data.industryTitle is string && data.industryTitle.size() >= 1 && data.industryTitle.size() <= 120
+      && (!('message' in data) || (data.message is string && data.message.size() <= 1000))
+      && data.sourcePath is string && data.sourcePath.size() >= 1 && data.sourcePath.size() <= 200
+      && data.status == 'new'
+      && data.createdAt == request.time;
+    }
+
+    function isValidLeadUpdate(data) {
+      return data.keys().hasAll([
+        'fullName', 'phone', 'industrySlug', 'industryTitle', 'sourcePath', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'fullName', 'phone', 'email', 'industrySlug', 'industryTitle', 'message', 'sourcePath', 'status', 'notes', 'createdAt', 'updatedAt'
+      ])
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+      && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 25
+      && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+      && data.industrySlug is string && data.industrySlug.size() >= 1 && data.industrySlug.size() <= 80
+      && data.industryTitle is string && data.industryTitle.size() >= 1 && data.industryTitle.size() <= 120
+      && (!('message' in data) || (data.message is string && data.message.size() <= 1000))
+      && data.sourcePath is string && data.sourcePath.size() >= 1 && data.sourcePath.size() <= 200
+      && data.status in ['new', 'contacted', 'qualified', 'archived']
+      && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+      && data.createdAt == existing().createdAt
+      && data.updatedAt == request.time;
+    }
+
+    // Site settings (public read, admin write)
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if false;
+      allow create: if isValidId(settingId) && settingId == 'main' && isAdmin() && isValidSiteSettings(incoming());
+      allow update: if isValidId(settingId) && settingId == 'main' && isAdmin() && isValidSiteSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'brandRole', 'heroHeadline', 'heroSubheadline', 'heroImageUrl',
+          'aboutTitle', 'aboutBio', 'contactPhone', 'contactEmail', 'contactAddress',
+          'zaloUrl', 'facebookUrl', 'customDomain', 'autoSslEnabled', 'domainVerified',
+          'gaMeasurementId', 'seoTitle', 'seoDescription', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Industries portfolio (public read for published or admin read all, admin write)
+    match /industries/{industryId} {
+      allow get: if isValidId(industryId) && (resource == null || resource.data.isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(industryId) && isAdmin() && isValidIndustry(incoming());
+      allow update: if isValidId(industryId) && isAdmin() && isValidIndustry(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'order', 'title', 'shortName', 'category', 'tagline', 'summary',
+          'description', 'imageUrl', 'externalUrl', 'openExternalDirectly', 'ctaLabel',
+          'highlights', 'metrics', 'seoTitle', 'seoDescription', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isValidId(industryId) && isAdmin();
+    }
+
+    // Leads (public create only; PII strictly isolated to admin read/update/delete)
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId) && isValidLeadCreate(incoming());
+      allow update: if isValidId(leadId) && isAdmin() && isValidLeadUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']);
+      allow delete: if isValidId(leadId) && isAdmin();
+    }
+
+    // Admins allowlist (read self only; client writes blocked)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && request.auth.uid == adminId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
